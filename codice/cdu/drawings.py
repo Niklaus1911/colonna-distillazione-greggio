@@ -741,7 +741,7 @@ def tray_sheet(R, no, D, pats):
     y = s.table(600, y - 14, (64, 22, 22, 32, 22), hy, "IDRAULICA (portata 100 %)", 5.4)
     y = s.notes(600, y - 14, ["File di 5 fori su modulo pannello 400, passo y 72, sfalsamento +/- 18 mm.", "Pannelli attraversabili da passo d'uomo 24\"; P1 di ogni campata amovibile", "  sopra e sotto (passo d'uomo di piatto 397 x " + f"{g['xo'] - g['xi'] - 6:.0f}).", "Livello: +/- 3 mm su tutto il piatto; stramazzo +/- 1.5 mm, regolabile +/- 10.",
                               "Luce sotto grembiule: 45 mm. Grembiuli sp. 5 mm imbullonati a", "  barre 60 x 10 saldate al mantello.", "Travi: I saldate h 200, ali 80 x 10, anima 8; appoggi con asole.", "Fori di drenaggio d 12, 2 per zona d'ingresso.", "Prova di tenuta e di sollevamento valvole a cura del fornitore piatti.",
-                              "Sagome di taglio 1:1: cartella dxf_taglio."], h=2.4)
+                              "Sagome di taglio 1:1: cartella 4_taglio/5_piatti."], h=2.4)
     # dettaglio foratura
     p0 = tr.panels(D, main)[0]
     xs = [a[0] for a in p0["pts"]]
