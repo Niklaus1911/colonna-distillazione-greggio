@@ -84,7 +84,7 @@ class Sheet:
         self.text(x + 118, y + 20, "Formato / Rev.", 2), self.text(x + 118, y + 14.5, f"{self.size}  /  Rev. {d.REV}", 3.2)
         self.text(x + 3, y + 8, "Data", 2), self.text(x + 3, y + 3, DATE, 3)
         self.text(x + 73, y + 8, "Verificato", 2), self.text(x + 73, y + 3, "________", 3)
-        self.text(x + 118, y + 8, "Stato", 2), self.text(x + 118, y + 3, "EMESSO PER APPROVAZIONE", 3, bold=True)
+        self.text(x + 118, y + 8, "Stato", 2), self.text(x + 118, y + 3, "EMESSO PER APPROVAZIONE", 2.4, bold=True)
 
     def view(self, ox, oy, sc, title=None, tx=None, ty=None):
         if title:

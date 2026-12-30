@@ -139,10 +139,10 @@ def weights():
     for c in d.COURSES:
         z = d.zone_at((c.z0 + c.z1) / 2)
         lin.append((c.z0, c.z1, A(c.ID, c.t) + (A(c.ID - 6, 3) if z.clad else 0), "e"))
-    lin.append((d.Z_CONE_BOT, d.Z_CONE_TOP, A(4000, 27) / math.cos(math.radians(30)), "e"))
-    for z, D, t in ((d.Z_TOP_TL + 400, d.ID_TOP, 21), (-270, d.ID_BOT, 29)):
+    lin.append((d.Z_CONE_BOT, d.Z_CONE_TOP, (A((d.ID_BOT + d.ID_TOP) / 2, d.T_CONE) + A((d.ID_BOT + d.ID_TOP) / 2 - 6, 3)) / math.cos(math.radians(30)), "e"))
+    for z, D, t in ((d.Z_TOP_TL + d.ID_TOP / 12, d.ID_TOP, d.T_HEAD_TOP + d.CLAD), (-d.ID_BOT / 12, d.ID_BOT, d.T_HEAD_BOT + d.CLAD)):
         conc.append((z, 1.084 * D * D * t * 1e-9 * d.RHO_STEEL + math.pi * D * t * 50e-9 * d.RHO_STEEL, "e"))
-    lin.append((d.Z_GRADE, 0, A(3900, d.T_SKIRT), "e"))
+    lin.append((d.Z_GRADE, 0, A((d.SKIRT_ID_TOP + d.SKIRT_ID_BASE) / 2, d.T_SKIRT), "e"))
     conc.append((d.Z_GRADE + 100, 7200, "e"))       # piastra di base, sedie, tirafondi
     for t in d.TRAYS:
         a = math.pi * t.D ** 2 / 4e6
@@ -159,14 +159,15 @@ def weights():
         a = (p.a1 - p.a0) / 360 * math.pi * (p.R1 ** 2 - p.R0 ** 2) * 1e-6
         conc.append((p.z, a * 95 + 40 * 4.5, "x"))
     lin.append((d.Z_GRADE, d.Z_TOP_TL, 260, "x"))   # tubazioni aderenti e scale
-    lin.append((0, d.Z_CONE_BOT, math.pi * 3.4 * 24, "x"))
-    lin.append((d.Z_CONE_BOT, d.Z_TOP_TL + 1000, math.pi * 5.0 * 24, "x"))
-    lin.append((-600, 2550, math.pi * 1.6 ** 2 * 900, "l"))
+    lin.append((0, d.Z_CONE_BOT, math.pi * (d.ID_BOT / 1000 + 0.17) * 24, "x"))
+    lin.append((d.Z_CONE_BOT, d.Z_TOP_TL + 1000, math.pi * (d.ID_TOP / 1000 + 0.15) * 24, "x"))
+    rb, rt = d.ID_BOT / 2000, d.ID_TOP / 2000
+    lin.append((-d.ID_BOT / 6, 2550, math.pi * rb ** 2 * 900, "l"))
     for z in d.STIFFENERS:
-        conc.append((z, math.pi * 4.96 * d.STIFF_W * d.STIFF_T * 1e-6 * d.RHO_STEEL, "e"))
-    lin.append((-600, d.Z_CONE_BOT, math.pi * 1.6 ** 2 * 1000, "w"))
-    lin.append((d.Z_CONE_BOT, d.Z_CONE_TOP, math.pi * 2.0 ** 2 * 1000, "w"))
-    lin.append((d.Z_CONE_TOP, d.Z_TOP_TL + 800, math.pi * 2.4 ** 2 * 1000, "w"))
+        conc.append((z, math.pi * (d.ID_TOP / 1000 + 0.04 + d.STIFF_W / 1000) * d.STIFF_W * d.STIFF_T * 1e-6 * d.RHO_STEEL, "e"))
+    lin.append((-d.ID_BOT / 6, d.Z_CONE_BOT, math.pi * rb ** 2 * 1000, "w"))
+    lin.append((d.Z_CONE_BOT, d.Z_CONE_TOP, math.pi * ((rb + rt) / 2) ** 2 * 1000, "w"))
+    lin.append((d.Z_CONE_TOP, d.Z_TOP_TL + d.ID_TOP / 6, math.pi * rt ** 2 * 1000, "w"))
     return lin, conc
 
 
@@ -670,3 +671,4 @@ if __name__ == "__main__":
             g[c["group"]] = (c["util"], c["text"], c["val"], c["lim"])
     for k, x in g.items():
         print(f"  {k:52s} max {x[0]:.2f}  {x[1]}  {x[2]:.1f}/{x[3]:.1f}")
+    raise SystemExit(0 if ok == len(R["checks"]) else 1)

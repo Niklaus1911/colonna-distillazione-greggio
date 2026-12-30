@@ -189,7 +189,7 @@ def sheet_ga(R):
     v.level(-2900, 0, "TL inf. " + el(0), -1, 3)
     v.level(-2900, d.Z_TOP_TL, "TL sup. " + el(d.Z_TOP_TL), -1, 3)
     # ---- orientamento
-    v = s.view(540, 190, 50, "ORIENTAMENTO BOCCHELLI (pianta)", 540, 290)
+    v = s.view(620, 320, 25, "ORIENTAMENTO BOCCHELLI (pianta)", 620, 498)
     v.circle(0, 0, d.ID_TOP / 2 + 16)
     v.circle(0, 0, d.ID_BOT / 2 + 34, "TRATTEGGIO")
     v.line(-3300, 0, 3300, 0, "ASSI"), v.line(0, -3300, 0, 3300, "ASSI")
@@ -207,7 +207,7 @@ def sheet_ga(R):
         v.line(r1 * cosd(az) + o * sind(az), r1 * sind(az) - o * cosd(az), r1 * cosd(az) - o * sind(az), r1 * sind(az) + o * cosd(az))
         lab = [q.tag for q in ns]
         for i in range(0, len(lab), 4):
-            v.text((r1 + 250) * cosd(az), (r1 + 250) * sind(az), ("%g°  " % az if i == 0 else "") + " ".join(lab[i:i + 4]), 2.4, "C", dx=14 * cosd(az), dy=(4 if sind(az) >= 0 else -4) * (1 + (len(lab) - 1) // 4 - i // 4 if sind(az) >= 0 else 1 + i // 4))
+            v.text((r1 + 250) * cosd(az), (r1 + 250) * sind(az), ("%g°  " % az if i == 0 else "") + " ".join(lab[i:i + 4]), 2.6, "C", dx=16 * cosd(az), dy=(4 if sind(az) >= 0 else -4) * (1 + (len(lab) - 1) // 4 - i // 4 if sind(az) >= 0 else 1 + i // 4))
     v.text(0, 0, "Golfari 0 / 180", 2.4, "C", dy=4), v.text(0, 0, "Scale 236 / 304", 2.4, "C", dy=-4)
     # ---- tabelle
     x = 432
@@ -236,15 +236,15 @@ def sheet_ga(R):
             ("Esercizio + vento", f"{M['esercizio'] / 1e3:.0f}", f"{R['wind']['V'][0] / 1e3:.0f}", f"{R['wind']['M'][0] / 1e6:.0f}"),
             ("Esercizio + sisma SLV (q=1.5)", f"{M['esercizio'] / 1e3:.0f}", f"{R['seis']['V'][0] / 1e3:.0f}", f"{R['seis']['M'][0] / 1e6:.0f}"),
             ("Prova idraulica + 33 % vento", f"{M['prova idraulica'] / 1e3:.0f}", f"{R['wind_h']['V'][0] / 1e3:.0f}", f"{R['wind_h']['M'][0] / 1e6:.0f}")]
-    y = s.table(x, y2 - 14, (82, 30, 30, 40), rows, "CARICHI ALLA BASE (non fattorizzati)", 5.0)
+    y3 = s.table(x, y2 - 14, (82, 30, 30, 40), rows, "CARICHI ALLA BASE (non fattorizzati)", 5.0)
     k = R["found"]
     s.notes(x + 203, y2 - 14, GEN + [f"Rigidezza rotazionale minima della fondazione: {k['K'] / 1e9:.0f} GN m/rad", f"  (frequenza propria su base rigida {k['n0']:.2f} Hz; minima ammessa {k['n_min']:.2f} Hz).",
                                   "Forature flange a cavallo degli assi principali."], h=2.4)
     rows = [("Virola", "z inf.", "z sup.", "ID", "Sp.", "Zona")] + [(c.no, fz(c.z0), fz(c.z1), f"{c.ID:.0f}", f"{c.t:.0f}", d.zone_at((c.z0 + c.z1) / 2).name) for c in d.COURSES]
-    s.table(x + 240, 330, (16, 22, 22, 18, 12, 60), rows, "VIROLE", 5.0)
+    s.table(x, y3 - 22, (16, 22, 22, 18, 12, 60), rows, "VIROLE", 5.0)
     rows = [("Taglio", "kg/h", "T prel. °C")] + [(c.name, f"{b['m'][c.tag]:.0f}", f"{c.t_draw:.0f}") for c in m_cuts()] + [("Residuo atmosferico", f"{b['m']['AR']:.0f}", "346")]
-    s.table(x + 240, 242, (76, 34, 40), rows, "BILANCIO DI MATERIA", 5.0)
-    s.table(x + 240, 196, (46, 34, 34, 36), [("Pumparound", "kg/h", "MW", "T uscita/ritorno")] + [(k_, f"{b['pa_m'][k_]:.0f}", f"{b['pa_q'][k_] / 3.6e6:.1f}", f"{[c.t_draw for c in m_cuts() if c.tag == k_][0]:.0f} / {[c.t_draw for c in m_cuts() if c.tag == k_][0] - pr_dt(k_):.0f}") for k_ in ("KERO", "LGO", "HGO")], None, 5.0)
+    y4 = s.table(x + 203, y3 - 22, (76, 34, 40), rows, "BILANCIO DI MATERIA", 5.0)
+    s.table(x + 203, y4 - 6, (46, 34, 34, 36), [("Pumparound", "kg/h", "MW", "T uscita/ritorno")] + [(k_, f"{b['pa_m'][k_]:.0f}", f"{b['pa_q'][k_] / 3.6e6:.1f}", f"{[c.t_draw for c in m_cuts() if c.tag == k_][0]:.0f} / {[c.t_draw for c in m_cuts() if c.tag == k_][0] - pr_dt(k_):.0f}") for k_ in ("KERO", "LGO", "HGO")], None, 5.0)
     return s
 
 
@@ -262,10 +262,10 @@ def pr_dt(k):
     return pr.PA_DT[k]
 
 
-MATERIALS = [("Virole, fondi, cono", "SA-516 Gr. 70 normalizzato (UCS-66 curva D)"), ("Placcatura z < +28100 circa", "SA-240 410S, 3 mm, SA-264 (colaminata / esplosa)"),
-             ("Placcatura testa", "SB-127 N04400 (Monel 400), 3 mm, SA-265"), ('Colli <= 12"', "SA-106 Gr. B + riporto 309L/410S o Monel in zona placcata"),
+MATERIALS = [("Virole, fondi, cono", "SA-516 Gr. 70 normalizzato (UCS-66 curva D)"), (f"Placcatura z < {d.Z_410:+.0f}", "SA-240 410S, 3 mm, SA-264 (colaminata / esplosa)"),
+             (f"Placcatura z > {d.Z_MONEL:+.0f}", "SB-127 N04400 (Monel 400), 3 mm, SA-265"), ('Colli <= 12"', "SA-106 Gr. B + riporto 309L/410S o Monel in zona placcata"),
              ('Colli 24" e 30"', "SA-516 Gr. 70 calandrato e placcato"), ("Flange", "SA-105N; faccia riportata in zona placcata"), ("Tiranti / dadi", "SA-193 B7 / SA-194 2H"),
-             ("Guarnizioni", "spirometalliche AISI 316L / grafite (Monel in testa), anello int. + est."), ("Piatti 1-5", "SB-127 N04400"), ("Piatti 6-45 e interni", "SA-240 410S; valvole 410"),
+             ("Guarnizioni", "spirometalliche AISI 316L / grafite (Monel in testa), anello int. + est."), (f"Piatti 1-{d.N_TRAY_MONEL}", "SB-127 N04400"), (f"Piatti {d.N_TRAY_MONEL + 1}-45 e interni", "SA-240 410S; valvole 410"),
              ("Mantello di supporto, base", "SA-516 Gr. 70"), ("Anelli per vuoto", "SA-516 Gr. 70"), ("Tirafondi", "ASTM F1554 Gr. 55, M56, zincati a caldo"), ("Piattaforme, scale", "S275JR zincato, grigliato 30x3"),
              ("Bulloneria interna", "A193 B6 (410) / Monel in testa"), ("Attacchi esterni", "SA-516 Gr. 70 su piastra")]
 
@@ -283,16 +283,18 @@ def hole_dev(n, Rm, k=36):
 
 def sheet_shell(R):
     s = Sheet("C-101-102", "Sviluppo virole e mappa saldature", "A1", "1:80")
-    v = s.view(45, 125, 80)
+    v = s.view(45, 60, 80)
     s.text(140, 566, "SVILUPPO MANTELLO VISTO DALL'ESTERNO (azimut 0 - 360 da sinistra)", 3.8, "C", bold=True)
     for c in d.COURSES:
         L = math.pi * (c.ID + c.t)
         v.rect(0, c.z0, L, c.z1)
-        for a in c.seam_az:
-            v.line(a / 360 * L, c.z0, a / 360 * L, c.z1, "SALDATURE")
         v.text(L, (c.z0 + c.z1) / 2, f"{c.no}  t={c.t:.0f}", 2.6, "ML", dx=2, bold=True)
         v.text(0, c.z0, fz(c.z0), 2, "R", dx=-1, dy=-.5)
+    for c in d.COURSES:
+        L = math.pi * (c.ID + c.t)
         v.line(0, c.z0, L, c.z0, "SALDATURE")
+        for a in c.seam_az:
+            v.line(a / 360 * L, c.z0, a / 360 * L, c.z1, "SALDATURE")
     v.line(0, d.COURSES[-1].z1, L, d.COURSES[-1].z1, "SALDATURE")
     v.text(0, d.COURSES[-1].z1, fz(d.COURSES[-1].z1), 2, "R", dx=-1, dy=-.5)
     for n in d.NOZZLES:
@@ -331,7 +333,7 @@ def sheet_shell(R):
                        "Saldature longitudinali sfalsate di almeno 20° fra virole adiacenti e fuori dai discendenti laterali.",
                        "Transizione di spessore: raccordo esterno 1:3 (UW-9), allineamento sul diametro interno.",
                        "Lamiere SA-516 Gr. 70N con UT SA-578 livello B; aderenza placcatura UT SA-578 S7."], h=2.5)
-    s.table(290, 98, (30, 52, 62, 90), [("Giunto", "Categoria / tipo", "Processo", "CND"), ("Long. virole", "A / tipo 1", "SAW + GMAW, riporto SMAW/ESW", "RT o PAUT 100 %, PT placcatura"), ("Circ. virole", "B / tipo 1", "SAW + GMAW", "RT o PAUT 100 %, PT placcatura"),
+    s.table(290, 98, (46, 46, 60, 82), [("Giunto", "Categoria / tipo", "Processo", "CND"), ("Long. virole", "A / tipo 1", "SAW + GMAW, riporto SMAW/ESW", "RT o PAUT 100 %, PT placcatura"), ("Circ. virole", "B / tipo 1", "SAW + GMAW", "RT o PAUT 100 %, PT placcatura"),
                                        ("Bocchelli", "D / UW-16.1", "GTAW + SMAW", "UT 100 % (NPS >= 6), MT/PT 100 %"), ("Mantello supporto-fondo", "tipo 1 con raccordo", "SMAW / FCAW", "UT 100 %, MT 100 %"), ("Attacchi interni", "cordoni", "SMAW E309L / ENiCu-7", "PT 100 %")], "GIUNTI E CONTROLLI", 5.2)
     return s
 
@@ -395,7 +397,7 @@ def draw_head(v, D, t, z0, sg, clad):
 def sheet_heads(R):
     s = Sheet("C-101-103", "Fondi, cono e giunzioni", "A1", "1:25")
     L, r, xc, zc, h, ang = m.head_profile(d.ID_TOP, 0)
-    v = s.view(150, 440, 25, "FONDO SUPERIORE", 150, 565)
+    v = s.view(180, 440, 25, "FONDO SUPERIORE", 180, 565)
     draw_head(v, d.ID_TOP, d.T_HEAD_TOP, 0, 1, True)
     v.dimh(-d.ID_TOP / 2, d.ID_TOP / 2, -50, -10, text="ID <>")
     v.dimv(0, m.HEAD_IN(d.ID_TOP), d.ID_TOP / 2, 14, x2=0)
@@ -412,14 +414,14 @@ def sheet_heads(R):
         v.poly([(q * 365, zf), (q * 365, zf - f["Y"]), (q * 381, zf - f["Y"]), (q * f["X"] / 2, zf - f["tf"]), (q * f["OD"] / 2, zf - f["tf"]), (q * f["OD"] / 2, zf)], True)
         v.rect(q * 381, m.head_z(d.ID_TOP, 480, 18), q * 580, m.head_z(d.ID_TOP, 480, 34), "MEDIO")
     v.leader(400, zf - 40, 22, 6, 'N1 30" cl. 150')
-    v.dimh(0, m.N15_R, m.head_z(d.ID_TOP, m.N15_R, 18) + 250, 4, text="N15 az.15, R <>")
-    v = s.view(150, 270, 25, "FONDO INFERIORE", 150, 325)
+    v.leader(m.N15_R, m.head_z(d.ID_TOP, m.N15_R, 18), 14, 12, f'N15 4" cl. 150, az. 15, R {m.N15_R:.0f}')
+    v = s.view(180, 270, 25, "FONDO INFERIORE", 180, 325)
     L2, r2, xc2, _, h2, ang2 = m.head_profile(d.ID_BOT, 0)
     draw_head(v, d.ID_BOT, d.T_HEAD_BOT, 0, -1, True)
     v.dimh(-d.ID_BOT / 2, d.ID_BOT / 2, 50, 10, text="ID <>")
     v.dimv(0, -m.HEAD_IN(d.ID_BOT), d.ID_BOT / 2, 16, x2=0)
     v.leader(1400, -L2 + h2 + 260, -8, 14, f"calotta R {L2:.0f}")
-    v.leader(-1500, -m.head_z(d.ID_BOT, 1500, 36), -16, -10, f"sp. nom. {d.T_HEAD_BOT:.0f} / min. {d.T_HEAD_BOT_MIN:.0f}")
+    v.leader(500, -m.head_z(d.ID_BOT, 500, 36), 8, -12, f"sp. nom. {d.T_HEAD_BOT:.0f} / min. {d.T_HEAD_BOT_MIN:.0f}")
     v.leader(xc2 + r2 * math.cos(ang2 / 2), -r2 * math.sin(ang2 / 2), -14, 8, f"r {r2:.0f}")
     for q in (1, -1):
         v.line(q * (d.skirt_id(-60) / 2), -60, q * d.skirt_id(-1500) / 2, -1500)
@@ -431,7 +433,7 @@ def sheet_heads(R):
     to = d.T_CONE / math.cos(math.radians(30))
     for q in (1, -1):
         r0, r1 = d.ID_BOT / 2, d.ID_TOP / 2
-        v.poly([A(q * r0, z0), A(q * r1, z1), A(q * (r1 + 26), z1), A(q * (r1 + to - 6), z1 - .1), A(q * (r0 + to), z0 + .1), A(q * (r0 + 34), z0)], True, "CONTORNO", "ANSI31")
+        v.poly([A(q * r0, z0), A(q * r1, z1), A(q * (r1 + 26), z1), A(q * (r1 + to - m.TAPER * math.tan(math.radians(30))), z1 - m.TAPER), A(q * (r0 + to), z0 + .1), A(q * (r0 + 34), z0)], True, "CONTORNO", "ANSI31")
         v.rect(q * r0, -300, q * (r0 + 34), 0, "MEDIO"), v.rect(q * r1, z1 - z0, q * (r1 + 26), z1 - z0 + 300, "MEDIO")
     v.line(0, -350, 0, 900, "ASSI")
     v.dimv(0, d.CONE_H, d.ID_TOP / 2 + 26, 10), v.dimh(-d.ID_BOT / 2, d.ID_BOT / 2, -300, -7, text="ID <>"), v.dimh(-d.ID_TOP / 2, d.ID_TOP / 2, d.CONE_H + 300, 6, text="ID <>")
@@ -453,7 +455,7 @@ def sheet_heads(R):
             ("Rinforzo est. piccola App. 1-5", f"{c['piccola']['Ar'] / 100:.0f} cm2", f"{c['piccola']['Ae'] / 100:.0f} cm2")]
     s.table(600, 555, (70, 32, 32), rows, "VERIFICHE", 5.4)
     s.notes(600, 505, ["Fondi 2:1 semiellittici equivalenti: R 0.9045 D, r 0.1727 D (UG-32).", "Formatura a caldo o a freddo + normalizzazione; deformazione", "  fibre UCS-79: trattamento se > 5 %.", "Fondi in spicchi + calotta o in 2 pezzi: saldature cat. A, RT 100 %.",
-                       "Tolleranze di forma UG-81.", "Cono: 2 settori, saldature long. az. 90 / 270.", "Giunzioni cono raccordate a filo lato interno, R min 10."], h=2.4)
+                       "Tolleranze di forma UG-81.", "Cono: 2 settori, saldature long. az. 90 / 270.", "Giunzioni cono raccordate a filo lato interno, R min 10;", "  bordo superiore esterno rastremato 1:3 sulla virola da 26."], h=2.4)
     return s
 
 
@@ -465,12 +467,18 @@ def det(s):
     P0 = [(x, z) for x, z in head_pts(D, 0, 0, -1, 40) if x > D / 2 - 90]
     P1 = [(x, z) for x, z in head_pts(D, t, 0, -1, 40) if x > D / 2 - 90]
     v.poly([(x - X0, z) for x, z in [(D / 2, 120)] + P0 + P1[::-1] + [(D / 2 + 34, 120)]], True, "CONTORNO", "ANSI31")
-    a = d.skirt_id(-60) / 2 - X0
-    b = d.skirt_id(-300) / 2 - X0
-    v.poly([(a + 6, -90), (a + 34, -60), (b + 34, -300), (b, -300)], True, "CONTORNO", "ANSI37")
-    v.poly([(a + 34, -60), (a + 44, -20), (a + 34, 20), (a + 26, -40)], True, "SALDATURE", "SOLID")
-    v.leader(a + 34, -30, 18, 10, "penetrazione + raccordo R >= 12\nmolato, MT + UT 100 %")
-    v.leader(b + 17, -260, 18, 6, f"mantello t {d.T_SKIRT:.0f}")
+    # il mantello e' smussato sulla faccia esterna del fondo; il cuneo e' tutto metallo d'apporto
+    Q = [(x, z) for x, z in head_pts(D, t, 0, -1, 200) if z <= 0]
+    rs = lambda z: d.skirt_id(z) / 2
+    zi = min((abs(x - rs(z)), z) for x, z in Q if z < -100)[1]
+    zo = zi + 75
+    v.poly([(rs(zi) - X0, zi), (rs(zo) + d.T_SKIRT - X0, zo), (rs(-330) + d.T_SKIRT - X0, -330), (rs(-330) - X0, -330)], True, "CONTORNO", "ANSI37")
+    W = [(x - X0, z) for x, z in Q if zi <= z <= -15]
+    v.poly(W + [(rs(zi) - X0, zi), (rs(zo) + d.T_SKIRT - X0, zo), (rs(zo) + d.T_SKIRT - X0 + 4, zo + 45)], True, "SALDATURE", "SOLID")
+    v.poly([(rs(zi) - X0, zi), (rs(zi) - X0 - 12, zi - 3), (rs(zi) - X0, zi - 14)], True, "SALDATURE", "SOLID")
+    v.leader(rs(zo) + 34 - X0, zo + 30, 16, 14, "piena penetrazione, raccordo R >= 12\nmolato, UT + MT 100 %")
+    v.leader(rs(-290) + 17 - X0, -290, 18, 4, f"mantello t {d.T_SKIRT:.0f}, smussato\nsulla curvatura del fondo")
+    v.leader(rs(zi) - X0 - 6, zi - 6, -10, -12, "ripresa interna 10")
     v = s.view(255, 135, 2.5, "B - ANELLO DI SUPPORTO PIATTO", 270, 190)
     v.rect(100, -100, 126, 90, "CONTORNO", "ANSI31"), v.rect(97, -100, 100, 90, "PLACCATURA", "SOLID")
     v.rect(97 - 75, -15, 97, -3, "CONTORNO", "ANSI37"), v.rect(-60, -3, 77, 0, "MEDIO")
@@ -483,8 +491,8 @@ def det(s):
     for q in (1, -1):
         v.poly([(-44, q * 10), (-36, q * 10), (-44, q * 18)], True, "SALDATURE", "SOLID")
     v.dimh(-44, 156, 10, 12), v.dimv(-10, 10, 156, 6)
-    v.text(40, -10, "cordone 8, continuo sui 2 lati", 2.3, "C", dy=-6)
-    v.text(40, -10, "in 4 settori, giunti a piena penetrazione", 2.3, "C", dy=-10)
+    v.text(-36, -10, "cordone 8, continuo sui 2 lati", 2.3, "L", dy=-9)
+    v.text(-36, -10, "in 4 settori, giunti a piena penetrazione", 2.3, "L", dy=-13)
     v = s.view(570, 105, 4, "D - TRANSIZIONE 26 / 16", 570, 190)
     v.poly([(0, -120), (26, -120), (26, -30), (16, 0), (0, 0)], True, "CONTORNO", "ANSI31"), v.poly([(0, 3), (16, 3), (16, 120), (0, 120)], True, "CONTORNO", "ANSI31")
     v.rect(0, 0, 16, 3, "SALDATURE", "SOLID"), v.dimv(-30, 0, 26, 7), v.dimh(0, 26, -120, -5), v.dimh(0, 16, 120, 5)
@@ -501,7 +509,7 @@ def weld_sizes(n):
 
 def nozzle_section(s, ox, oy, sc, tag, title):
     n = d.NZ[tag]
-    v = s.view(ox, oy, sc, title, ox + 15, oy + (n.pad[0] / 2 + 150) / sc + 12)
+    v = s.view(ox, oy, sc, title, ox + 30, oy + (n.pad[0] / 2 + 150) / sc + 12)
     ID, t = d.shell_at(n.z)
     ri = ID / 2
     f = flange(n.nps, n.cls)
@@ -530,9 +538,9 @@ def nozzle_section(s, ox, oy, sc, tag, title):
 
 def sheet_nozzles(R):
     s = Sheet("C-101-104", "Bocchelli e passi uomo", "A1", "indicata")
-    nozzle_section(s, 50, 470, 10, "N7", 'TIPO 1 - N7 12" cl. 300')
-    nozzle_section(s, 50, 300, 20, "N12", 'TIPO 2 - N12 30" cl. 300')
-    v = nozzle_section(s, 50, 140, 15, "M5", 'TIPO 3 - PASSO D\'UOMO 24" cl. 300')
+    nozzle_section(s, 70, 440, 5, "N7", 'TIPO 1 - N7 12" cl. 300')
+    nozzle_section(s, 70, 190, 10, "N12", 'TIPO 2 - N12 30" cl. 300')
+    v = nozzle_section(s, 330, 165, 10, "M5", 'TIPO 3 - PASSO D\'UOMO 24" cl. 300')
     n = d.NZ["M5"]
     f = flange(24, 300)
     x = m.face_radius(n) - d.shell_at(n.z)[0] / 2
@@ -547,8 +555,8 @@ def sheet_nozzles(R):
         ln = f"{m.face_radius(n) - f['Y'] - d.shell_at(n.z)[0] / 2 + 5:.0f}" if n.kind == "radial" else "svil."
         rows.append((n.tag, 1, f'{n.nps:g}"/{n.cls}', fz(n.z) if n.kind == "radial" else "assiale", f"{n.az:g}", f"{n.od:g} x {n.thk:g}", ln, f"{n.pad[0]} x {n.pad[1]}" if n.pad else "-", f"{t:.0f}", a1, a2 or "-",
                      f"{q['Ar'] / 100:.0f}" if "Ar" in q else "esente", f"{q['Aav'] / 100:.0f}" if "Ar" in q else "UG-36", f"{f['OD']} x {f['tf']}", f"{f['BC']}", f"{f['n']} x {f['bolt']}\""))
-    y = s.table(215, 560, (13, 8, 22, 22, 14, 38, 24, 30, 18, 10, 10, 20, 24, 40, 22, 30), rows, "TABELLA COSTRUTTIVA BOCCHELLI", 5.6, 2.4)
-    s.notes(215, y - 14, ["Collo passante (set-in) a piena penetrazione + cordone a1 (cateto) sul rinforzo; a2 = cateto cordone esterno rinforzo (UW-16).",
+    y = s.table(240, 560, (13, 8, 22, 22, 14, 38, 24, 30, 18, 10, 10, 20, 24, 40, 22, 30), rows, "TABELLA COSTRUTTIVA BOCCHELLI", 5.6, 2.4)
+    s.notes(240, y - 14, ["Collo passante (set-in) a piena penetrazione + cordone a1 (cateto) sul rinforzo; a2 = cateto cordone esterno rinforzo (UW-16).",
                           "Rinforzi: foro spia 1/4\" NPT in basso, prova con aria 1 bar prima della prova idraulica; calandrati su raggio esterno mantello.",
                           "In zona placcata: interno collo, bordo e faccia flangia riportati, min 3 mm finiti (410S / Monel 400), PT 100 %.",
                           "Lunghezza collo: grezza, dal filo interno mantello alla saldatura flangia, + 5 mm; intestare in opera sulla curvatura.",
@@ -557,7 +565,7 @@ def sheet_nozzles(R):
                           "Passi d'uomo: coperchio cieco B16.5, tiranti con lubrificazione al MoS2, gruetta a bandiera (d 48), maniglie interne ed esterne.",
                           "Bocchelli DN 50: irrigiditi con 2 fazzoletti 50 x 8 a 90°; esclusi dal calcolo del rinforzo (UG-36(c)(3)).",
                           "Carichi da tubazioni: valori ammissibili da stabilire con WRC 537/297 o FEM (HOLD 5)."], h=2.6, dy=4.8)
-    v = s.view(560, 125, 15, "GRUETTA COPERCHIO", 560, 215)
+    v = s.view(640, 130, 15, "GRUETTA COPERCHIO", 645, 215)
     v.circle(0, 0, 457), v.circle(0, 0, 406.4, "ASSI"), v.circle(0, 0, 305, "TRATTEGGIO")
     for i in range(24):
         a = 7.5 + 15 * i
@@ -571,7 +579,7 @@ def sheet_nozzles(R):
 def sheet_skirt(R):
     s = Sheet("C-101-105", "Mantello di supporto e ancoraggio", "A1", "indicata")
     zg = d.Z_GRADE
-    v = s.view(125, 345, 40, "SEZIONE", 125, 570)
+    v = s.view(125, 530, 40, "SEZIONE", 125, 572)
     Y = lambda z: z
     for q in (1, -1):
         for t in (0, d.T_SKIRT):
@@ -587,7 +595,7 @@ def sheet_skirt(R):
     v.poly([(d.skirt_id(a["z"]) / 2 * cosd(45) + 300 * cosd(45) * cosd(i), a["z"] + 300 * sind(i)) for i in range(0, 360, 15)], True, "TRATTEGGIO")
     v.leader(d.skirt_id(a["z"]) / 2 * cosd(45) - 200, a["z"], -18, 14, "2 accessi d.600\naz. 45 / 225, z -5300")
     v.rect(d.skirt_id(m.OUTLET_Z) / 2 - 70, m.OUTLET_Z - 250, d.skirt_id(m.OUTLET_Z) / 2 + 130, m.OUTLET_Z + 250, "MEDIO")
-    v.leader(d.skirt_id(m.OUTLET_Z) / 2, m.OUTLET_Z + 100, -26, 8, f"passaggio N14 d.500 az. 0\nz {m.OUTLET_Z:.0f}")
+    v.leader(d.skirt_id(m.OUTLET_Z) / 2, m.OUTLET_Z + 100, 20, 8, f"passaggio N14 d.500 az. 0\nz {m.OUTLET_Z:.0f}")
     v.leader(-d.skirt_id(m.VENTS["z"]) / 2, m.VENTS["z"], 14, -8, "8 sfiati d.88.9 az. 22.5 + 45 i\nz -1250")
     v.dimv(zg, 0, -d.BASE_OD / 2, -10, x2=-d.ID_BOT / 2 - 34), v.dimh(-d.BASE_OD / 2, d.BASE_OD / 2, zg, -9, text="OD <>")
     v.dimh(-d.SKIRT_ID_BASE / 2, d.SKIRT_ID_BASE / 2, zg + 1900, 0, text="ID base <>"), v.dimh(-d.SKIRT_ID_TOP / 2, d.SKIRT_ID_TOP / 2, 0, 12, text="ID a z=0 <>")
@@ -608,7 +616,7 @@ def sheet_skirt(R):
     v.text(0, 350, f"{d.N_BOLTS} fori d.{d.BOLT_D + 12:.0f} per M56", 3.2, "C"), v.text(0, 100, f"su BCD {d.BCD:.0f}", 3.2, "C"), v.text(0, -200, f"passo {st:.3f}°, primo a {st / 2:.3f}° dagli assi", 2.8, "C")
     v.text(0, -500, f"piastra OD {d.BASE_OD:.0f} / ID {d.BASE_ID:.0f} x {d.T_BASE:.0f}", 2.8, "C"), v.text(0, -760, "4 settori da 90°, giunti a piena penetrazione", 2.5, "C")
     # sedia 1:5
-    v = s.view(120, 55, 6, "SEDIA TIRAFONDO - SEZIONE RADIALE", 95, 153)
+    v = s.view(160, 125, 6, "SEDIA TIRAFONDO - SEZIONE RADIALE", 160, 250)
     R0 = d.SKIRT_ID_BASE / 2 - 100
     X = lambda r: r - R0 - 400
     v.rect(X(d.BASE_ID / 2), 0, X(d.BASE_OD / 2), d.T_BASE, "CONTORNO", "ANSI31")
@@ -621,13 +629,13 @@ def sheet_skirt(R):
     v.rect(xb - 28, -160, xb + 28, 615, "MEDIO"), v.rect(xb - 49, 453, xb + 49, 498, "MEDIO"), v.rect(xb - 49, 500, xb + 49, 545, "MEDIO"), v.line(xb, -190, xb, 640, "ASSI")
     v.dimv(0, d.T_BASE, X(d.BASE_OD / 2), 6), v.dimv(d.T_BASE, d.T_BASE + d.CHAIR_H, X(d.BASE_OD / 2), 6), v.dimv(d.T_BASE + d.CHAIR_H, d.T_BASE + d.CHAIR_H + d.T_COMP, X(d.BASE_OD / 2), 6)
     v.dimh(X(d.SKIRT_ID_BASE / 2 + 34), xb, 0, -8), v.dimh(xb, X(d.BASE_OD / 2), 0, -8)
-    v.leader(X(ro1) - 10, 200, -14, 6, "piena penetrazione\nbase-mantello, UT 100 %")
+    v.leader(X(ro0) - 33, d.T_BASE + 2, -14, 14, "piena penetrazione\nbase-mantello, UT 100 %")
     v.leader(X(d.BASE_OD / 2) - 120, 260, 32, 10, f"2 fazzoletti sp. {d.GUSSET_T:.0f}, luce {d.GUSSET_GAP:.0f}\ncordoni 10 sui 2 lati")
     W = R["base"]
     rows = [("Combinazione", "N kN", "M kNm", "Traz./bullone kN", "sigma bull. MPa", "sigma cls MPa", "t base rich. mm")] + [(k, f"{x['W'] / 1e3:.0f}", f"{x['M'] / 1e6:.0f}", f"{max(x['F'], 0) / 1e3:.0f}", f"{x['sb']:.0f}", f"{x['fc']:.1f}", f"{x['tb']:.0f}") for k, x in W.items()]
     y = s.table(545, 560, (78, 24, 26, 36, 36, 32, 38)[:7], rows, "ANCORAGGIO", 5.4)
     s.notes(545, y - 14, [f"Tirafondi M56 ASTM F1554 Gr. 55, L = 1900 mm con piastra annegata (lunghezza: HOLD 4).", "Dado + controdado; pretensione solo di serraggio controllato, tiraggio dopo la malta.", "Malta espansiva 25 - 50 mm sotto la piastra, fck >= 40 MPa.",
-                          "Dima di posa tirafondi: tolleranza +/- 1.5 mm sul singolo, +/- 3 mm sul cerchio.", "Fori del compressione d.64 (dopo posa: rondella saldata sp. 8).", "Resistente al fuoco: intonaco cementizio 50 mm esterno + interno (UL 1709, 2 h).", "Mantello di supporto: 2 virole coniche x 2 settori; sviluppo in DXF di taglio.",
+                          "Dima di posa tirafondi: tolleranza +/- 1.5 mm sul singolo, +/- 3 mm sul cerchio.", "Fori anello di compressione d.64 (dopo posa: rondella saldata sp. 8).", "Resistente al fuoco: intonaco cementizio 50 mm esterno + interno (UL 1709, 2 h).", "Mantello di supporto: 2 virole coniche x 2 settori; sviluppo in DXF di taglio.",
                           "2 morsetti di terra AISI 316 M12, az. 135 / 315, z -5900.", "Verticalita' in opera: <= H/1000 e max 25 mm in sommita'."], h=2.5)
     ri, re_, th = skirt_dev()
     s.table(545, y - 74, (62, 60), [("Sviluppo mantello (fibra media)", ""), ("raggio interno", f"{ri:.1f}"), ("raggio esterno", f"{re_:.1f}"), ("angolo totale", f"{th:.4f}°"), ("generatrice", f"{re_ - ri:.1f}")], None, 5.2)
@@ -635,7 +643,7 @@ def sheet_skirt(R):
     v.rect(-600, -17, -300, 17, "CONTORNO", "ANSI31"), v.rect(300, -17, 600, 17, "CONTORNO", "ANSI31")
     for q in (1, -1):
         v.rect(q * 280, -100, q * 300, 100, "CONTORNO", "ANSI37")
-    v.dimh(-300, 300, -100, -6, text="d <>"), v.dimv(-100, 100, 300, 9), v.text(0, 0, "manicotto 200 x 20", 2.5, "C")
+    v.dimh(-300, 300, -100, -6, text="d <>"), v.dimv(-100, 100, 600, 7, x2=600), v.text(0, 0, "manicotto 200 x 20", 2.5, "C")
     return s
 
 
@@ -680,7 +688,9 @@ def tray_plan(v, D, kind, pat):
     v.text(0, 0, "ingresso" if kind == "S" else "discendente", 2.4, "C", 90)
     v.line(-g["Rb"] - 150, 0, g["Rb"] + 150, 0, "ASSI"), v.line(0, -g["Rb"] - 150, 0, g["Rb"] + 150, "ASSI")
     for p in tr.panels(D, pat):
-        v.text(-(xi + xo) / 2, p["yc"], p["name"] + (" (passo d'uomo)" if p["k"] == 0 else ""), 2.6, "C")
+        xs = [a[0] for a in p["pts"]]
+        ys = [a[1] for a in p["pts"]]
+        v.text(-(min(xs) + (.5 if max(ys) - min(ys) > 380 else .3) * (max(xs) - min(xs))), (min(ys) + max(ys)) / 2 + (55 if p["k"] == 0 else 0), p["name"] + (" (passo d'uomo)" if p["k"] == 0 else ""), 2.6, "C")
     v.dimh(xi, xo, -g["Rb"], -6), v.dimh(-xi, xi, -g["Rb"], -6), v.dimh(xo, g["Rb"], -g["Rb"], -6), v.dimh(-g["Rb"], g["Rb"], -g["Rb"], -14, text="d bore <>")
 
 
@@ -706,24 +716,24 @@ def tray_sheet(R, no, D, pats):
             v.rect(q * (g["Rb"] - 75), z - 15, q * g["Rb"], z - 3, "SOTTILE")
     for q in (1, -1):
         v.line(q * g["Rb"], -1900, q * g["Rb"], 250)
-    v.dimv(-610, 0, g["Rb"], 9), v.dimv(-1220, -610, g["Rb"], 9), v.dimv(-610, -565, -g["xi"], -12), v.leader(g["xo"], -560, 34, 10, "stramazzo h 50")
+    v.dimv(-610, 0, g["Rb"], 9), v.dimv(-1220, -610, g["Rb"], 9), v.leader(-g["xi"], -588, -24, -14, "luce 45"), v.leader(g["xo"], -560, -10, 7, "stramazzo h 50")
     # valvola e bordi
     v = s.view(345, 190, 2, "VALVOLA V-1", 345, 262)
     v.rect(-60, -3, -19.5, 0, "CONTORNO", "ANSI31"), v.rect(19.5, -3, 60, 0, "CONTORNO", "ANSI31")
     v.rect(-24, 9.5, 24, 11, "CONTORNO")
     for q in (1, -1):
         v.rect(q * 17, -9, q * 18.5, 9.5), v.rect(q * 18, -9, q * 22, -7.5)
-    v.rect(-24, 0, 24, 1.5, "TRATTEGGIO"), v.dimh(-19.45, 19.45, -9, -7, text="foro d 38.9"), v.dimh(-24, 24, 11, 6, text="d <>"), v.dimv(0, 9.5, 60, 6, text="alzata max")
+    v.rect(-24, 0, 24, 1.5, "TRATTEGGIO"), v.dimh(-19.45, 19.45, -9, -7, text="foro d 38.9"), v.dimh(-24, 24, 11, 6, text="d <>"), v.leader(24, 5, 16, 12, "alzata max 9.5")
     v = s.view(470, 190, 4, "BORDO PANNELLO (irrigidimento)", 470, 262)
     v.poly([(-150, 0), (0, 0), (0, -60), (-3, -60), (-3, -3), (-150, -3)], True, "CONTORNO"), v.poly([(3, 0), (150, 0), (150, -3), (3, -3)], True, "CONTORNO")
-    v.dimv(-60, 0, 0, 14), v.dimh(0, 3, 0, 8), v.leader(80, -3, 6, -12, "clip a frizione M10 passo 200")
+    v.dimv(-60, 0, 0, 14), v.leader(1.5, -1.5, -8, 12, "gioco 3"), v.leader(80, -3, 6, -12, "clip a frizione M10 passo 200")
     rows = [("Pannello", "Pz/piatto", "Ingombro x (mm)", "Ingombro y (mm)")] + [f"" for _ in ()]
     head = ["Pannello", "Pz/piatto", "Dim. x", "Dim. y"] + [f"Fori tipo {p}" for p in pats] + ["Massa kg"]
     rows = [head]
     for i, p in enumerate(tr.panels(D, main)):
         xs, ys = [a[0] for a in p["pts"]], [a[1] for a in p["pts"]]
         A = panel_area(p) - len(p["holes"]) * math.pi * tr.D_HOLE ** 2 / 4
-        rows.append([p["name"], p["qty"], f"{max(xs) - min(xs):.0f}", f"{max(ys) - min(ys):.0f}"] + [len(tr.panels(D, q)[i]["holes"]) for q in pats] + [f"{A * 3 * 7.75e-6 + (max(xs) - min(xs)) * 57 * 3 * 7.75e-6:.1f}"])
+        rows.append([p["name"], p["qty"], f"{max(xs) - min(xs):.0f}", f"{max(ys) - min(ys):.0f}"] + [len(tr.panels(D, q)[i]["holes"]) for q in pats] + [f"{A * 3 * 7.75e-6 + (p["fl"][1] - p["fl"][0] if p["fl"] else 0) * 57 * 3 * 7.75e-6:.1f}"])
     rows.append(["Totale valvole", "", "", ""] + [tr.valves(D, q) for q in pats] + [""])
     y = s.table(600, 555, (30, 20, 22, 22) + (22,) * len(pats) + (22,), rows, "PANNELLI ATTIVI", 5.4)
     use = {"A": "piatti 1-12", "R": "piatti 13-39", "E": "piatti 40-45"}
@@ -734,17 +744,17 @@ def tray_sheet(R, no, D, pats):
                               "Luce sotto grembiule: 45 mm. Grembiuli sp. 5 mm imbullonati a", "  barre 60 x 10 saldate al mantello.", "Travi: I saldate h 200, ali 80 x 10, anima 8; appoggi con asole.", "Fori di drenaggio d 12, 2 per zona d'ingresso.", "Prova di tenuta e di sollevamento valvole a cura del fornitore piatti.",
                               "Sagome di taglio 1:1: cartella dxf_taglio."], h=2.4)
     # dettaglio foratura
-    v = s.view(130, 60, 10, "PASSO FORI (modulo 400)", 130, 105)
-    pit = tr.PITCH[main]
-    v.rect(-300, -198.5, 300, 198.5, "MEDIO")
-    for i, x in enumerate([k for k in range(-2, 3)]):
-        X = x * pit
-        if abs(X) < 280:
-            for c in (-144, -72, 0, 72, 144):
-                v.circle(X, c + (18 if i % 2 else -18), tr.D_HOLE / 2)
-    v.dimv(-198.5, 198.5, 300, 7)
-    if pit < 280:
-        v.dimh(0, pit, -198.5, -6)
+    p0 = tr.panels(D, main)[0]
+    xs = [a[0] for a in p0["pts"]]
+    xa, xb = min(xs), max(xs)
+    v = s.view(140 - (xa + xb) / 20, 55, 10, f"PANNELLO P1 - FORATURA TIPO {main}", 140, 98)
+    draw_panel(v, p0, 1, 1, layer="CONTORNO")
+    v.dimv(-198.5, 198.5, xb, 8), v.dimh(xa, xb, 198.5, 6)
+    hx = sorted({round(x, 2) for x, _ in p0["holes"]})
+    y0 = min(y for x, y in p0["holes"] if abs(x - hx[0]) < .1)
+    v.dimh(xa, hx[0], -198.5, -6), v.dimh(hx[0], hx[1], -198.5, -6), v.dimh(hx[1], hx[2], -198.5, -6)
+    col = sorted(y for x, y in p0["holes"] if abs(x - hx[0]) < .1)
+    v.dimv(col[0], col[1], xa, -7)
     return s
 
 
@@ -797,7 +807,7 @@ def sheet_internals(R):
     v.line(-l, -1000, l, -1000), v.rect(l, -420 - 162, l + 300, -420 + 162, "MEDIO"), v.text(l + 300, -420, "N4 / N7 / N10", 2.4, "ML", dx=1)
     v.dimv(-700, 0, -l, -8), v.dimv(-700, -250, -1500 - 109.5, -4), v.dimv(-1000, -700, -l, -8), v.dimh(-1500, -500, -940, -9), v.dimh(-500, 500, -940, -9), v.dimh(500, 1300, -940, -9)
     v.text(0, -120, "4 troppopieni d 219.1 x 6", 2.4, "C")
-    v = s.view(400, 235, 25, "DISTRIBUTORE RIFLUSSO / PUMPAROUND (pianta)", 400, 312)
+    v = s.view(400, 236, 40, "DISTRIBUTORE RIFLUSSO / PUMPAROUND (pianta)", 400, 312)
     v.circle(0, 0, Rb, "SOTTILE")
     for q in (1, -1):
         v.rect(q * 1700 - 84, -1000, q * 1700 + 84, 1000)
@@ -844,7 +854,7 @@ def sheet_access(R):
         c = [(r - 60, -390), (r + 760, -390), (r + 760, 390), (r - 60, 390)]
         v.poly([(x * cosd(az) - y * sind(az), x * sind(az) + y * cosd(az)) for x, y in c], True, "CONTORNO")
         v.line(-4000, 0, 4000, 0, "ASSI"), v.line(0, -4000, 0, 4000, "ASSI")
-        v.text(0, 300, f"R int. {p.R0:.0f}  R est. {p.R1:.0f}", 2.5, "C"), v.text(0, -300, f"settore {p.a0:.0f}° - {p.a1 % 360 if not full else 360:.0f}°", 2.5, "C"), v.text(0, -700, f"botola scala az. {az:.0f}", 2.5, "C")
+        v.text(0, -4150, f"R int. {p.R0:.0f} - R est. {p.R1:.0f}; settore {p.a0:.0f}° - {p.a1 % 360 if not full else 360:.0f}°; botola scala az. {az:.0f}", 2.5, "C")
     lp = m.ladder_plan()
     P = d.PLATFORMS
     plan(130, 440, P[5], lp[5], "TIPO 1 - PASSI D'UOMO (P1-P3, P5, P7, P9-P11)")

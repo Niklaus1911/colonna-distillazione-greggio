@@ -86,7 +86,20 @@ def panels(D, pat):
             holes = []
         out.append(dict(name=f"P{k + 1}", yc=yc, k=k, pts=pts, holes=holes, qty=2 if k == 0 else 4))
         k += 1
+    for p in out:
+        p["fl"] = flange_span(p, g)
     return out
+
+
+def flange_span(p, g):
+    """Tratto (xa, xb) dell'ala piegata h 60 sul bordo y minore, libero da travi, stramazzi e anello di supporto."""
+    y = max(abs(p["pts"][0][1]), abs(p["pts"][0][1] + T_DECK))
+    r = g["Rb"] - RING_W - 10
+    if y >= r:
+        return None
+    xa = g["xi"] + BEAM["b"] / 2 + 10
+    xb = min(g["xo"] - BEAM["b"] / 2 - 10, math.sqrt(r * r - y * y))
+    return (xa, xb) if xb - xa > 300 else None
 
 
 def valves(D, pat):

@@ -1,1 +1,1 @@
-"""Colonna di distillazione atmosferica del greggio C-101: calcolo, modello CAD e disegni."""
+"""C-101: colonna di distillazione atmosferica greggio, progetto parametrico. Avvio: python -m cdu.build"""

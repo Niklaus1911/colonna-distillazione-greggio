@@ -79,8 +79,10 @@ def head_profile(D, t):
     return L, r, xc, zc, h, ang
 
 
-def head(D, t):
+def head(D, t, off=0.0):
+    """Fondo di spessore t; off sposta la faccia interna (placcatura: t=3, off=-3)."""
     L, r, xc, zc, h, ang = head_profile(D, t)
+    L, r, D = L + off, r + off, D + 2 * off
     P = lambda R, a: (xc + R * math.cos(a), R * math.sin(a))
     ti = lambda R: (0.0, R - h)
     ro, Lo = r + t, L + t
@@ -232,6 +234,9 @@ def outlet_face():
 
 
 # ------------------------------------------------------------------ involucro
+TAPER = 40.0            # raccordo esterno 1:3 fra cono e virola superiore (UW-9)
+
+
 def shell_asm(np_):
     a = cq.Assembly(name="01_INVOLUCRO")
     rad = [n for n in d.NOZZLES if n.kind == "radial"]
@@ -251,13 +256,17 @@ def shell_asm(np_):
     r0, r1 = d.ID_BOT / 2, d.ID_TOP / 2
     to = d.T_CONE / math.cos(a_)
     z0, z1 = d.Z_CONE_BOT, d.Z_CONE_TOP
-    a.add(revolve([(r0, z0), (r0 + d.T_BOT_SHELL, z0), (r0 + to, z0 + 0.1), (r1 + to - 6, z1 - 0.1), (r1 + d.T_LOWER, z1), (r1, z1)]),
+    a.add(revolve([(r0, z0), (r0 + d.T_BOT_SHELL, z0), (r0 + to, z0 + 0.1), (r1 + to - TAPER * math.tan(a_), z1 - TAPER), (r1 + d.T_LOWER, z1), (r1, z1)]),
           name="Cono", color=COL["shell"])
     a.add(revolve([(r0 - 3.4, z0), (r0, z0), (r1, z1), (r1 - 3.4, z1)]), name="Placcatura_cono", color=COL["clad"])
     top = head(d.ID_TOP, d.T_HEAD_TOP).translate(Vector(0, 0, d.Z_TOP_TL)).cut(np_["N1"]["hole"], np_["N15"]["hole"])
     a.add(top, name="Fondo_superiore", color=COL["head"])
     bot = head(d.ID_BOT, d.T_HEAD_BOT).rotate(Vector(0, 0, 0), Vector(1, 0, 0), 180).cut(np_["N14"]["hole"])
     a.add(bot, name="Fondo_inferiore", color=COL["head"])
+    kt = head(d.ID_TOP, d.CLAD, -d.CLAD).translate(Vector(0, 0, d.Z_TOP_TL)).cut(np_["N1"]["hole"], np_["N15"]["hole"])
+    a.add(kt, name="Placcatura_fondo_superiore", color=COL["clad"])
+    kb = head(d.ID_BOT, d.CLAD, -d.CLAD).rotate(Vector(0, 0, 0), Vector(1, 0, 0), 180).cut(np_["N14"]["hole"])
+    a.add(kb, name="Placcatura_fondo_inferiore", color=COL["clad"])
     for i, z in enumerate(d.STIFFENERS):
         ro = out_radius(z)
         a.add(tube(ro + d.STIFF_W, ro, d.STIFF_T, (0, 0, z - d.STIFF_T / 2)), name=f"Anello_vuoto_{i + 1}", color=COL["ring"])
@@ -311,11 +320,9 @@ def _panel(p):
         w = w.pushPoints(p["holes"]).circle(tr.D_HOLE / 2)
     s = w.extrude(-tr.T_DECK).val()
     # bordi ripiegati (irrigidimento integrale) lungo i lati y dei pannelli rettangolari
-    x1, x2 = P[0][0], min(P[1][0], P[-1][0])
-    if x2 - x1 > 300:
-        y1, y2 = P[0][1], P[-1][1]
-        f = [box(x1 + 12, x2 - 12, y1, y1 + tr.T_DECK, -60, -tr.T_DECK)]
-        s = comp([s] + f)
+    if p["fl"]:
+        y1 = P[0][1]
+        s = comp([s, box(*p["fl"], y1, y1 + tr.T_DECK, -60, -tr.T_DECK)])
     return s
 
 

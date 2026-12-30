@@ -90,15 +90,9 @@ class Zone:
     clad: str           # "" se non placcato
 
 
-Z_MONEL = TZ[5] - 300.0
-Z_410 = TZ[16] - 250.0 + TS        # sotto il prelievo kero
-ZONES = [
-    Zone("Fondo e stripping", -2000.0, Z_CONE_BOT, 400.0, 0.0, "SA-240 410S"),
-    Zone("Flash e lavaggio", Z_CONE_BOT, TZ[35], 400.0, 0.0, "SA-240 410S"),
-    Zone("Rettifica LGO/HGO", TZ[35], Z_410, 360.0, 0.0, "SA-240 410S"),
-    Zone("Rettifica kero", Z_410, Z_MONEL, 250.0, CA, ""),
-    Zone("Testa", Z_MONEL, 1e5, 250.0, 0.0, "SB-127 N04400"),
-]
+# i confini di zona coincidono con saldature circonferenziali: ZONES e' costruito dopo COURSES (vedi _zones)
+Z_MONEL_REQ = TZ[5] - 300.0        # quota sotto la quale il Monel non e' piu' richiesto dal processo
+Z_410_REQ = TZ[16] - 250.0 + TS    # il 410S deve arrivare almeno fin qui (sopra il prelievo kero)
 
 
 def zone_at(z):
@@ -271,6 +265,25 @@ def build_courses():
 
 
 COURSES = build_courses()
+
+
+def _zones():
+    """Placcatura per virole intere: una lamiera ha un solo tipo di placcatura."""
+    up = [c for c in COURSES if c.ID == ID_TOP]
+    z410 = min(c.z1 for c in up if c.z1 >= Z_410_REQ)
+    zmon = max(c.z0 for c in up if c.z0 <= Z_MONEL_REQ)
+    return [
+        Zone("Fondo e stripping", -2000.0, Z_CONE_BOT, 400.0, 0.0, "SA-240 410S"),
+        Zone("Flash e lavaggio", Z_CONE_BOT, TZ[35], 400.0, 0.0, "SA-240 410S"),
+        Zone("Rettifica LGO/HGO", TZ[35], z410, 360.0, 0.0, "SA-240 410S"),
+        Zone("Rettifica kero", z410, zmon, 250.0, CA, ""),
+        Zone("Testa", zmon, 1e5, 250.0, 0.0, "SB-127 N04400"),
+    ]
+
+
+ZONES = _zones()
+Z_410, Z_MONEL = ZONES[2].z1, ZONES[3].z1
+N_TRAY_MONEL = max(t.n for t in TRAYS if t.z >= Z_MONEL)      # piatti 1..n in Monel
 
 
 def shell_at(z):
