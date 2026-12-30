@@ -27,6 +27,7 @@ Progetto CAD parametrico completo: modello 3D, tavole costruttive quotate, sagom
 | `output/step` | Assieme completo, 6 sottoassiemi, dettaglio di due piatti con valvole (i file grandi sono in zip) |
 | `output/documenti` | DOC-001 specifica e HOLD, CAL-001 calcoli, ITP-001 fabbricazione e controlli, BOM-001 distinta |
 | `output/render` | 8 viste del modello |
+| `output/web` | Visualizzatore 3D per browser, con sezione, livelli e misure (va aperto da un server web, per esempio `python -m http.server`) |
 | `cdu` | Codice sorgente |
 | `tests` | Prove automatiche |
 

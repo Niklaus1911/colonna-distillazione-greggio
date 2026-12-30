@@ -127,3 +127,27 @@ def test_documenti_senza_verifiche_negative():
     import pymupdf
     t = "".join(p.get_text() for p in pymupdf.open(glob.glob(f"{OUT}/documenti/*CAL-001*.pdf")[0]))
     assert "380 verifiche su 380 soddisfatte" in t.replace("\n", " ")
+
+
+def test_visualizzatore_web():
+    """Ogni parte ha geometria valida e l'ingombro in scena coincide con quello di progetto."""
+    import base64
+    import json
+    import numpy as np
+    R = json.load(open(f"{OUT}/web/model.json"))
+    M = [r for r in R if "p" in r]
+    P = [r for r in R if "k" in r]
+    pts = []
+    for r in M:
+        v = np.frombuffer(base64.b64decode(r["p"]), "<u2").reshape(-1, 3)
+        i = np.frombuffer(base64.b64decode(r["i"]), "<u2" if r["w"] == 2 else "<u4")
+        assert len(i) % 3 == 0 and i.max() < len(v)
+        pts.append(v * r["s"] + r["o"])
+    ids = {p["id"] for p in P}
+    assert len(ids) == len(P) and {n.tag for n in d.NOZZLES} <= ids and {f"Piatto_{i:02d}" for i in range(1, 46)} <= ids
+    base = next(p for p in P if p["id"] == "Piastra_di_base")
+    q = pts[base["k"][0][0]]
+    assert q[:, 2].min() == pytest.approx(d.Z_GRADE, abs=1) and q[:, 0].max() == pytest.approx(d.BASE_OD / 2, abs=5)
+    n = sum((len(pts[i]) // 8) for p in P for i, c, _ in p["k"] if c == "8a6a4c")
+    from cdu import trays as tr
+    assert n == sum(tr.valves(t.D, tr.pattern(t.section)) for t in d.TRAYS)

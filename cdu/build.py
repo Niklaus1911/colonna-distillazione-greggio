@@ -4,7 +4,7 @@ import sys
 import time
 
 # (moduli eseguiti insieme); le fasi pesanti restano in sequenza per non superare la RAM (circa 16 GB)
-PHASES = [["mechanical", "docs", "cutting"], ["drawings"], ["bom"], ["check3d"], ["clash"], ["export3d"], ["render"]]
+PHASES = [["mechanical", "docs", "cutting"], ["drawings"], ["bom"], ["check3d"], ["clash"], ["export3d"], ["render"], ["web"]]
 
 
 def main():
