@@ -16,18 +16,18 @@ HOLD = [
     (14, "Verifica e firma", "Controllo e firma dei calcoli e dei disegni da ingegnere abilitato", "Emissione per costruzione"),
 ]
 DOCS = [
-    ("C-101-101 … 109", "Assieme, sviluppo virole, fondi e cono, bocchelli, supporto, piatti, interni, piattaforme", "output/disegni (PDF e DXF)"),
-    ("Sagome di taglio", "94 profili 1:1 con materiale, spessore e quantità", "output/dxf_taglio"),
-    ("Modelli STEP", "Assieme completo, sei sottoassiemi e dettaglio di due piatti con valvole", "output/step"),
-    ("C-101-BOM-001", "Distinta materiali, taglio, bocchelli, piatti", "output/documenti"),
-    ("C-101-CAL-001", "Relazione di calcolo", "output/documenti"),
-    ("C-101-ITP-001", "Sequenza, saldature, tolleranze, controlli, prova idraulica", "output/documenti"),
-    ("Viste 3D", "Otto immagini del modello", "output/render"),
+    ("C-101-101 … 109", "Assieme, sviluppo virole, fondi e cono, bocchelli, supporto, piatti, interni, piattaforme", "2_tavole (PDF e DXF)"),
+    ("Sagome di taglio", "94 profili 1:1 con materiale, spessore e quantità", "4_taglio"),
+    ("Modelli STEP", "Assieme completo, sei sottoassiemi e dettaglio di due piatti con valvole", "3_modello_3d"),
+    ("C-101-BOM-001", "Distinta materiali, taglio, bocchelli, piatti", "1_documenti"),
+    ("C-101-CAL-001", "Relazione di calcolo", "1_documenti"),
+    ("C-101-ITP-001", "Sequenza, saldature, tolleranze, controlli, prova idraulica", "1_documenti"),
+    ("Viste 3D", "Otto immagini del modello", "5_immagini"),
 ]
 SEQ = [
     ("Approvazioni", "Chiudere tutti gli HOLD, far approvare calcoli e disegni, qualificare WPS e saldatori."),
     ("Ricevimento lamiere", "Controllare certificati, marcature, spessori e UT. Trasferire la marcatura prima di ogni taglio."),
-    ("Taglio e cianfrino", "Usare le sagome di output/dxf_taglio aggiungendo sovrametallo e compensazione del taglio. Il layer MARCATURA si traccia, non si taglia."),
+    ("Taglio e cianfrino", "Usare le sagome di 4_taglio aggiungendo sovrametallo e compensazione del taglio. Il layer MARCATURA si traccia, non si taglia."),
     ("Virole", "Calandrare con la placcatura all'interno, saldare le longitudinali, ricalandrare, controllare circonferenza e ovalizzazione. Ripristinare la placcatura solo dopo il controllo del giunto base."),
     ("Fondi e cono", "Formare i fondi rispettando gli spessori minimi 16 e 34 mm. Saldare i due settori del cono."),
     ("Accoppiamento", "Assemblare tre tronconi su rulliere: V1-V3 con cono e fondo inferiore, V4-V9, V10-V14 con fondo superiore. Allineare sul diametro interno."),

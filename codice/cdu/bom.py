@@ -11,11 +11,11 @@ from concurrent.futures import ProcessPoolExecutor
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
-from . import design as d, trays as tr
+from . import design as d, paths, trays as tr
 from .check3d import NAMES, sub
 from .std import flange
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output", "documenti")
+OUT = paths.DOCUMENTI
 CS, SS, MO, S275 = "SA-516 Gr. 70N", "SA-240 410S", "SB-127 N04400", "S275JR zincato a caldo"
 RHO = {CS: 7.85, SS: 7.75, MO: 8.80, S275: 7.85}
 GRATE = 30.0            # kg/m2 grigliato 30x3 maglia 34x38 (il CAD lo modella pieno, sp. 30)
@@ -161,7 +161,7 @@ def build():
     P = cutting.parts()
     sheet(wb, "Taglio", ["Codice", "Descrizione", "Materiale", "Placcatura", "Sp. mm", "Pezzi", "Ingombro x", "Ingombro y", "Massa unit. kg", "Massa tot. kg", "Note"],
           [(p.code, p.descr, p.mat, p.clad, p.t, p.qty, round(p.bbox[0], 1), round(p.bbox[1], 1), round(p.mass, 2), f"=F{i}*I{i}", p.note) for i, p in enumerate(P, 4)], (15, 54, 18, 16, 8, 8, 12, 12, 14, 14, 70), {9: "#,##0.00", 10: "#,##0.0"},
-          "Un file DXF 1:1 per codice in output/dxf_taglio. Dimensioni finite, senza sovrametalli ne' compensazione del taglio.")
+          "Un file DXF 1:1 per codice in 4_taglio. Dimensioni finite, senza sovrametalli ne' compensazione del taglio.")
     nz = []
     for n in d.NOZZLES:
         f = flange(n.nps, n.cls)

@@ -4,10 +4,10 @@ import os
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
 import cadquery as cq
-from . import design as d, model as m, trays as tr
+from . import design as d, model as m, paths, trays as tr
 from .check3d import NAMES, sub
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output")
+OUT = paths.MODELLO
 FILES = {"involucro": "C-101-01_involucro", "bocchelli": "C-101-02_bocchelli", "interni": "C-101-03_interni", "supporto": "C-101-04_supporto",
          "accessi": "C-101-05_piattaforme_scale", "sollevamento": "C-101-06_sollevamento"}
 
@@ -47,17 +47,17 @@ def tray_detail():
 
 
 def step(name):
-    os.makedirs(f"{OUT}/step", exist_ok=True)
+    os.makedirs(f"{OUT}", exist_ok=True)
     if name == "completo":
         a = cq.Assembly(name="C-101")
         for k in NAMES:
             s = sub(k)
             a.add(s, name=s.name)
-        f = f"{OUT}/step/C-101-00_assieme_completo.step"
+        f = f"{OUT}/C-101-00_assieme_completo.step"
     elif name == "piatti":
-        a, f = tray_detail(), f"{OUT}/step/C-101-07_dettaglio_piatti.step"
+        a, f = tray_detail(), f"{OUT}/C-101-07_dettaglio_piatti.step"
     else:
-        a, f = sub(name), f"{OUT}/step/{FILES[name]}.step"
+        a, f = sub(name), f"{OUT}/{FILES[name]}.step"
     a.export(f)
     if os.path.getsize(f) > 20e6:                       # file grandi: zip (limite 100 MB di GitHub)
         with zipfile.ZipFile(f + ".zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

@@ -4,11 +4,10 @@ import math
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from . import design as d, trays as tr, model as m, mechanical as me
+from . import design as d, trays as tr, model as m, mechanical as me, paths
 from .sheet import Sheet
 from .std import flange
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output")
 fz = lambda z: f"{z:+.0f}"
 el = lambda z: f"EL. {(z - d.Z_GRADE) / 1000 + 0.2:+.3f}"      # quota impianto: piano finito +0.000, filo piastra +0.200
 cosd, sind = lambda a: math.cos(math.radians(a)), lambda a: math.sin(math.radians(a))
@@ -892,7 +891,7 @@ SHEETS = {"101": sheet_ga, "102": sheet_shell, "103": sheet_heads, "104": sheet_
 
 
 def make(k):
-    return SHEETS[k](me.run()).save(OUT + "/disegni")
+    return SHEETS[k](me.run()).save(paths.TAVOLE)
 
 
 if __name__ == "__main__":

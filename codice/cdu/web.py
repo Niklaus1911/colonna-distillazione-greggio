@@ -1,4 +1,4 @@
-"""Visualizzatore 3D da condividere: output/web/index.html + model.json (geometria tassellata dal modello CAD).
+"""Visualizzatore 3D da condividere: 6_visualizzatore/index.html + model.json (geometria tassellata dal modello CAD).
 
 model.json e' un vettore con un record per riga: prima le mesh uniche {o, s, p, i, open}, poi le parti {id, g, n, d, k, a}.
 Posizioni in interi a 16 bit (scala s in mm), indici a 16 o 32 bit, codificati base64 per restare un file di testo.
@@ -17,12 +17,12 @@ from OCP.GeomAbs import GeomAbs_Cylinder
 from OCP.TopAbs import TopAbs_REVERSED
 from OCP.TopLoc import TopLoc_Location
 import cadquery as cq
-from . import design as d, trays as tr
+from . import design as d, paths, trays as tr
 from .bom import classify, rho
 from .check3d import NAMES, sub
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(os.path.dirname(HERE), "output", "web")
+OUT = paths.WEB
 SECT = {"A": "rettifica nafta/kero", "PA1": "pumparound kero", "B": "rettifica kero/LGO", "PA2": "pumparound LGO",
         "C": "rettifica LGO/HGO", "PA3": "pumparound HGO", "D": "lavaggio", "E": "stripping"}
 

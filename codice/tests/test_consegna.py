@@ -6,9 +6,8 @@ import re
 import zipfile
 import ezdxf
 import pytest
-from cdu import cutting as cu, design as d
+from cdu import cutting as cu, design as d, paths
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output")
 
 
 def inside(x, y, P):
@@ -34,9 +33,9 @@ def parts():
 
 
 def test_dxf_taglio(parts):
-    assert len(glob.glob(f"{OUT}/dxf_taglio/*.dxf")) == len(parts) == len({p.code for p in parts})
+    assert len(glob.glob(f"{paths.TAGLIO}/*/*.dxf")) == len(parts) == len({p.code for p in parts})
     for p in parts:
-        doc = ezdxf.readfile(f"{OUT}/dxf_taglio/C-101_{p.code}_sp{p.t:g}_pz{p.qty}.dxf")
+        doc = ezdxf.readfile(f"{paths.TAGLIO}/{cu.path(p)}")
         assert doc.header["$INSUNITS"] == 4
         cut = [e for e in doc.modelspace() if e.dxf.layer == "TAGLIO"]
         pl = [e for e in cut if e.dxftype() == "LWPOLYLINE"]
@@ -71,7 +70,7 @@ def test_masse_taglio_contro_cad(parts):
 
 
 def test_tavole():
-    f = sorted(glob.glob(f"{OUT}/disegni/dxf/*.dxf"))
+    f = sorted(glob.glob(f"{paths.TAVOLE}/dxf/*.dxf"))
     assert [os.path.basename(x)[6:9] for x in f] == [str(i) for i in range(101, 110)]
     for x in f:
         assert os.path.getsize(x.replace("dxf", "pdf")) > 10000
@@ -87,13 +86,13 @@ def test_tavole():
 
 def test_quote_di_assieme():
     """Le quote native del DXF misurano le dimensioni di progetto."""
-    msp = ezdxf.readfile(glob.glob(f"{OUT}/disegni/dxf/C-101-101*.dxf")[0]).modelspace()
+    msp = ezdxf.readfile(glob.glob(f"{paths.TAVOLE}/dxf/C-101-101*.dxf")[0]).modelspace()
     v = {round(abs(q.get_measurement()) * (q.override().get("dimlfac") or 1)) for q in msp.query("DIMENSION")}
     assert {round(d.Z_TOP_TL), 6500, 4800, 4200, 5500} <= v
 
 
 def test_step():
-    f = glob.glob(f"{OUT}/step/*")
+    f = glob.glob(f"{paths.MODELLO}/*")
     assert len(f) == 8
     for x in f:
         assert os.path.getsize(x) < 95e6
@@ -110,13 +109,13 @@ def test_step_riletto():
     """Il supporto riletto da STEP ha lo stesso volume del modello, in millimetri."""
     import cadquery as cq
     from cdu.bom import volumes
-    s = cq.importers.importStep(glob.glob(f"{OUT}/step/C-101-04*.step")[0])
+    s = cq.importers.importStep(glob.glob(f"{paths.MODELLO}/C-101-04*.step")[0])
     assert sum(q.Volume() for q in s.solids().vals()) == pytest.approx(sum(v for _, v in volumes("supporto")[1]), rel=1e-4)
 
 
 def test_distinta():
     from openpyxl import load_workbook
-    w = load_workbook(f"{OUT}/documenti/C-101-BOM-001_distinta_materiali.xlsx")
+    w = load_workbook(f"{paths.DOCUMENTI}/C-101-BOM-001_distinta_materiali.xlsx")
     assert w.sheetnames == ["Riepilogo", "Distinta", "Taglio", "Bocchelli", "Piatti"]
     for s in w:
         for r in s.iter_rows(values_only=True):
@@ -125,7 +124,7 @@ def test_distinta():
 
 def test_documenti_senza_verifiche_negative():
     import pymupdf
-    t = "".join(p.get_text() for p in pymupdf.open(glob.glob(f"{OUT}/documenti/*CAL-001*.pdf")[0]))
+    t = "".join(p.get_text() for p in pymupdf.open(glob.glob(f"{paths.DOCUMENTI}/*CAL-001*.pdf")[0]))
     assert "380 verifiche su 380 soddisfatte" in t.replace("\n", " ")
 
 
@@ -134,7 +133,7 @@ def test_visualizzatore_web():
     import base64
     import json
     import numpy as np
-    R = json.load(open(f"{OUT}/web/model.json"))
+    R = json.load(open(f"{paths.WEB}/model.json"))
     M = [r for r in R if "p" in r]
     P = [r for r in R if "k" in r]
     pts = []

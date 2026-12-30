@@ -12,10 +12,10 @@ from OCP.BRep import BRep_Tool
 from OCP.TopAbs import TopAbs_REVERSED
 from OCP.TopLoc import TopLoc_Location
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
-from . import design as d
+from . import design as d, paths
 from .check3d import NAMES, sub
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output", "render")
+OUT = paths.IMMAGINI
 MID = (d.Z_GRADE + d.Z_TOP_TL + 1500) / 2
 S4 = ["involucro", "bocchelli", "interni", "supporto"]
 # nome: (sottoassiemi, fuoco, posizione camera relativa, semi-altezza inquadrata, normale piano di taglio o None, dimensioni)

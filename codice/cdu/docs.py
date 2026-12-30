@@ -11,10 +11,9 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-from . import design as d, mechanical as me, model_data as md, process as pr, trays as tr
+from . import design as d, mechanical as me, model_data as md, paths, process as pr, trays as tr
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "output", "documenti")
+OUT = paths.DOCUMENTI
 FD = "/usr/share/fonts/truetype/liberation/LiberationSans-"
 for n, f in (("LS", "Regular"), ("LSB", "Bold"), ("LSI", "Italic")):
     pdfmetrics.registerFont(TTFont(n, FD + f + ".ttf"))

@@ -5,13 +5,15 @@ Le dimensioni sono finite: sovrametalli, cianfrini e compensazione del taglio (k
 """
 from __future__ import annotations
 import math
+import glob
 import os
+import re
 from dataclasses import dataclass, field
 import ezdxf
-from . import design as d, trays as tr, model as m
+from . import design as d, paths, trays as tr, model as m
 from .mechanical import LUG
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output", "dxf_taglio")
+OUT = paths.TAGLIO
 CS, SS, MO = "SA-516 Gr. 70N", "SA-240 410S", "SB-127 N04400"
 RHO = {CS: 7.85, SS: 7.75, MO: 8.80}
 ROOT = 3.0              # gioco radiale foro/collo nelle piastre di rinforzo
@@ -284,6 +286,34 @@ def parts():
 
 
 # ------------------------------------------------------------------ DXF
+# prefisso del codice -> (cartella, titolo)
+FOLDERS = {"V": ("1_virole_e_cono", "Virole e cono"), "CONO": ("1_virole_e_cono", ""), "SK": ("2_supporto", "Supporto: mantello, base, fazzoletti"),
+           "BASE": ("2_supporto", ""), "COMP": ("2_supporto", ""), "FAZZ": ("2_supporto", ""), "PAD": ("3_rinforzi_bocchelli", "Piastre di rinforzo dei bocchelli"),
+           "ANV": ("4_anelli_vuoto", "Anelli di irrigidimento per il vuoto"), "PT": ("5_piatti", "Pannelli dei piatti"), "PI": ("5_piatti", ""), "GOLF": ("6_golfari", "Golfari di sollevamento")}
+
+
+def path(p: Part):
+    """Percorso del DXF relativo alla cartella di taglio."""
+    k = re.match(r"[A-Z]+", p.code)[0]
+    return f"{FOLDERS[k][0]}/C-101_{p.code}_sp{p.t:g}_pz{p.qty}.dxf"
+
+
+def index(P):
+    """README.md della cartella di taglio: elenco dei pezzi, apribile direttamente da GitHub."""
+    it = lambda v, n=0: f"{v:,.{n}f}".replace(",", " ").replace(".", ",")
+    L = ["# Sagome di taglio 1:1", "",
+         f"{len(P)} file DXF in millimetri, uno per pezzo; massa totale {it(sum(p.mass * p.qty for p in P) / 1e3, 1)} t.", "",
+         "**Prima di tagliare:** il progetto è emesso per approvazione, non per costruzione. Le dimensioni sono finite: sovrametalli, cianfrini e compensazione del taglio li aggiunge l'officina.", "",
+         "| Layer | Uso |", "|---|---|", "| `TAGLIO` | contorni e fori da tagliare |", "| `MARCATURA` | si traccia, non si taglia |", "| `PIEGA` | linee di piega |", "| `TESTO` | codice, materiale, spessore, quantità |", "",
+         "Il nome del file riporta codice, spessore (`sp`) e numero di pezzi (`pz`).", ""]
+    for folder, title in [v for v in FOLDERS.values() if v[1]]:
+        L += [f"## {title}", "", "| File | Descrizione | Materiale | Sp. mm | Pezzi | Ingombro mm | kg cad. |", "|---|---|---|---:|---:|---:|---:|"]
+        L += [f"| [{p.code}]({path(p)}) | {p.descr.replace("estremita'", 'estremità')} | {p.mat} | {p.t:g} | {p.qty} | {it(p.bbox[0])} × {it(p.bbox[1])} | {it(p.mass, 1)} |" for p in P if path(p).startswith(folder + "/")]
+        L.append("")
+    with open(f"{OUT}/README.md", "w") as f:
+        f.write("\n".join(L))
+
+
 def write(p: Part, out=OUT):
     doc = ezdxf.new("R2010")
     doc.units = ezdxf.units.MM
@@ -313,19 +343,18 @@ def write(p: Part, out=OUT):
     for i, l in enumerate([f"{d.TAG} {p.code} Rev. {d.REV} - {p.descr}", f"{p.mat}{' + placcatura 3 mm ' + p.clad if p.clad else ''}  sp. {p.t:g}  pz. {p.qty}  {p.mass:.1f} kg cad.", p.note]):
         if l:
             msp.add_text(l, height=h, dxfattribs={"layer": "TESTO"}).set_placement((x0, y0 - (2.2 + 1.7 * i) * h))
-    os.makedirs(out, exist_ok=True)
-    f = f"{out}/C-101_{p.code}_sp{p.t:g}_pz{p.qty}.dxf"
+    f = f"{out}/{path(p)}"
+    os.makedirs(os.path.dirname(f), exist_ok=True)
     doc.saveas(f)
     return f
 
 
 if __name__ == "__main__":
     P = parts()
-    if os.path.isdir(OUT):
-        for f in os.listdir(OUT):
-            if f.startswith("C-101_") and f.endswith(".dxf"):
-                os.remove(f"{OUT}/{f}")
+    for f in glob.glob(f"{OUT}/*/C-101_*.dxf"):              # niente sagome superate
+        os.remove(f)
     for p in P:
         write(p)
         print(f"{p.code:14s} {p.descr[:62]:62s} t{p.t:3.0f} x{p.qty:4d}  {p.bbox[0]:8.1f} x {p.bbox[1]:7.1f}  {p.mass:8.1f} kg")
+    index(P)
     print(len(P), "sagome; massa totale t", round(sum(p.mass * p.qty for p in P) / 1e3, 1))
